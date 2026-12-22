@@ -1,5 +1,7 @@
 # Run a three-pass Copilot review
 
+For a terminal workflow that writes the reports to disk, follow the [Copilot CLI runbook](cli-runbook.md). It includes the assessment, independent audit and roadmap below, plus a coverage ledger, prompt playbook, agent recommendations, automation list, backlog and executive summary. Use one workflow per baseline.
+
 Use one scan for all three chats. Ask GPT-5.6 Sol to analyze the history, Claude Opus 5.5 to challenge the conclusions, then Sol to decide which changes to test. Start a fresh chat for each pass so each reviewer sees only the evidence you select.
 
 **For an authorized work review of the original exchanges, start with [Review the transcripts](#review-the-transcripts).** The agent can run the scan itself. For an assessment based only on counts and labels, use [Prepare one evidence set](#prepare-one-evidence-set). Choose one path for step 1, then continue with the same audit and reconciliation.

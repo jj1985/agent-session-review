@@ -206,6 +206,8 @@ If you open the folder directly, use **Terminal → New Terminal** to run the uv
 
 ## 10. Optional Copilot coaching
 
+**Using Copilot CLI?** The [17-step CLI runbook](cli-runbook.md) takes you from a fresh baseline to twelve verified files. It uses its own timestamped folder. If you already completed setup, check your checkout and environment, then start with [authentication and skill discovery](cli-runbook.md#3-confirm-authentication-and-skill-discovery).
+
 For a comprehensive report, configure your client below and use the [authorized transcript prompt](agent-review.md#review-the-transcripts). It lets the agent retrieve the original exchanges, check disputed findings and track which sessions it actually read. You can reuse the scan from step 7. For a mix of personal and work records, specify the work sources or aliases in your prompt.
 
 The [project skill](../.github/skills/session-review/SKILL.md) is local to this checkout and requires manual invocation. No global skill, agent hook, third-party plugin or instruction file in a work repository is needed. Use your organization's approved work account and model. The Python scanner runs locally. Any material you give Copilot can be processed by the selected model. The uv offline switch applies to uv alone. See [GitHub session data](https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/session-data).

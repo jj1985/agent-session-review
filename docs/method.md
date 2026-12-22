@@ -14,6 +14,8 @@ Default discovery uses `COPILOT_HOME` or `~/.copilot` for `session-state` and `h
 
 ## Reading conversation text
 
+For a full review in Copilot CLI, use the [coverage ledger and resume instructions](cli-runbook.md#10-check-progress-and-verify-coverage) to check which sessions the agent actually read. The ledger is a separate agent deliverable. The scanner's session count alone does not measure text review.
+
 Use `trace` for a timeline of labels. Use `transcript` to read the user and assistant text recovered for specific aliases in an authorized review. Both look up the current files. The scanner never embeds transcripts in its HTML, JSON or Markdown reports.
 
 ```powershell

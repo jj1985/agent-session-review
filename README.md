@@ -8,6 +8,8 @@ Review retained GitHub Copilot sessions on your own machine. Find requests you h
 
 **Setting up a Windows work PC?** Follow the [uv installation guide](docs/setup-uv.md) to use an approved Python interpreter, run the offline demo and check which sessions are available. The included [VS Code workspace](session-review-uv.code-workspace) adds six tasks that run through uv.
 
+**Ready to generate the full report in Copilot CLI?** Use the [17-step CLI runbook](docs/cli-runbook.md) for PowerShell commands, three copy-ready analysis prompts, checkpoint recovery and checks for all twelve output files.
+
 ## Try it with uv
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first. If your employer supplies Python, see the [work-PC setup](docs/setup-uv.md#4-create-a-private-python-environment-once) for the offline interpreter option.

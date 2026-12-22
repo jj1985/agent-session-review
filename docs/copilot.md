@@ -1,5 +1,7 @@
 # Review GitHub Copilot sessions
 
+For the complete terminal workflow, see the [Copilot CLI commands and prompts](cli-runbook.md). Use the source checks below to investigate missing history or to narrow a review.
+
 For a work-agent review, open the reviewer and use the [transcript review prompt](agent-review.md#review-the-transcripts). It includes an optional paragraph for cloud logs. To run a local scan yourself, follow the [uv setup steps](setup-uv.md) and run `uv run --offline --no-sync python -m session_review scan`. The scanner needs no network access, GitHub sign-in, session sync, reindexing or third-party extension. Keep exports and reports outside your repository. A transcript can contain code, credentials, private prompts and tool output.
 
 ## Check coverage first
