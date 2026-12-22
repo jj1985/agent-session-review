@@ -1,0 +1,45 @@
+# How the review works
+
+## Coverage first
+
+Default discovery uses `COPILOT_HOME` or `~/.copilot` for `session-state` and `history-session-state`. For VS Code it looks under the platform user data folders for Code and Code Insiders, plus VS Code Server data in the current home. It checks workspace chat storage, transferred and empty-window chats, and known extension transcript folders. Custom locations, additional profiles and other hosts may require explicit inputs.
+
+- Repeated `--input PATH` options **replace** the defaults. Point at a Copilot directory tree, an individual CLI event log, a standalone VS Code chat export, or a named `session-store.db` together with `--chronicle`. Directories scan recognized filenames and storage layouts. Other arbitrary JSON files are ignored. Use only trusted local input directories.
+- The CLI reader joins starts and completions by tool call ID. The [VS Code reader](../session_review/vscode.py) reconstructs the retained state from snapshots and patches. Some clients omit commands or results. An event number in the report counts normalized entries, starting at one. It need not equal a physical line number or the order in which parallel commands finished.
+- A [Chronicle index](https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/session-data) stores a subset of the full data. Its reader requires the expected sessions and turns tables and opens the database as read-only, immutable SQLite. Close writers before scanning or use a consistent private copy. Never discard a journal to make a scan succeed.
+- Discovery counts files. One SQLite file can supply many sessions. The report counts input records by format, merges matching session IDs and reports duplicates. It favors a nonempty original log over an index row, then prefers more prompts and recorded outcomes. If IDs are absent it uses UUID filenames or source-specific aliases. Separate copies with different IDs can still overlap. Copied prefixes of forks and task identity across sessions require human review.
+- A date filter applies to the first known timestamp of the selected session, in UTC. The whole session is included or excluded. The cloud task snapshot is a separate unfiltered inventory. A matching ID alone does not prove two records have identical content.
+- Linked children stay in the ledger and tool totals. Only main sessions with at least one user turn contribute to coaching. Known automation markers are filtered. Missing markers can misclassify activity. The monthly ledger groups by format, project alias and month. VS Code workspace hashes may differ from CLI working directories for the same project.
+- The scanner retains aggregate evidence and pseudonyms in memory across files. An individual event log, editor snapshot or SQLite query result still needs to fit in memory. There is no silent “most recent N” session cap.
+
+## Interpreting the findings
+
+| Signal | Trigger | Check before acting |
+| --- | --- | --- |
+| `brief` | The opening is a generic phrase such as “fix this”. | Was the relevant code already selected? |
+| `redirect` | A later human turn contains apparent corrective wording. | Was it a correction, a new requirement or a deliberate iteration? |
+| `scope` | A correction introduces a boundary word absent from the opening. | Was the boundary already in repository guidance or a prior message? |
+| `retry` | A named tool repeats a failed command before a recorded success. | Was the second attempt intentionally reproducing a failure? |
+| `claim` | A completion phrase follows a failed check without a recorded successful rerun of that action. | Inspect alternative commands, partial reports and external checks. |
+| `recover` | The same failed action later succeeds. | Did a reusable step resolve it or did a transient service recover? |
+| `check` | A recognized verification command or test tool reports success. | Did it run the right tests and cover the intended behavior? |
+
+The [English rules](../session_review/signals.py) are conservative heuristics. They cannot read intent or determine whether a change shipped. Each signal is counted once per session, even when a session contains multiple incidents. An example with a passing check in the same broad task category can serve as a possible counterexample. It is not a matched control.
+
+The workflow section compares openings after case and whitespace normalization. It also groups consecutive tool categories into sequences of up to twelve steps with at least three distinct recognized stages. At least two main sessions must match. A match suggests checking whether a reusable procedure would save work. Neither prompt text nor prompt fingerprints go into the report.
+
+For period comparisons, redirect rates use main sessions with prompts. Tool rates use the subset with at least one recorded tool result. Unknown is distinct from zero. Review scope differences before comparing percentages.
+
+## From finding to experiment
+
+Suppose two debugging sessions show failed retries and one shows a passing check. Use `trace` to reconstruct the order. Inspect the source locally with `locate` if needed. If the agent missed an existing project test command, propose a check that resolves the script from the package manifest. If the intended scope was genuinely unstated, try “Change only the parser. Preserve its public API and run its tests.”
+
+Evaluate one intervention on comparable work. Record the verified outcome, time to a useful result, any redirects and new side effects. Include a case where the proposed instruction should not apply. Remove an instruction that adds work without a measurable benefit.
+
+## Exit codes
+
+- **0** means a report was generated with at least one included local session. Without `--strict`, inspect the coverage section for gaps.
+- **1** means no local sessions matched, a lookup failed, discovery found problems in `doctor`, or `scan --strict` flagged partial or unavailable inputs. A completed scan still writes a report.
+- **2** means invalid arguments, unusable comparison or cloud metadata, or an output error. Choose a fresh directory outside a Git worktree.
+
+No live history or remote credentials are required for the tests. Report files are written locally and are not encrypted by the scanner. Protect their destination like other private development records.
