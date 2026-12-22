@@ -128,6 +128,20 @@ def markdown(data):
             out.extend([f"Check a possible counterexample in {f['comparison']}.", ""])
     if not data["findings"] and not data["recurring_errors"]:
         out.extend(["No matching signals. This does not establish that the work succeeded.", ""])
+    if not data.get("demo"):
+        out.extend(
+            [
+                "## Check the evidence",
+                "",
+                (
+                    "In the reviewer checkout, run `uv run --offline --no-sync python -m session_review trace ID` "
+                    "for event labels. For an authorized text review, replace `trace` with `transcript`. "
+                    "It prints sensitive messages in the terminal. Replace ID with a session alias "
+                    "and repeat the original source options. The report itself contains no transcript text."
+                ),
+                "",
+            ]
+        )
     out.extend(
         [
             "## Next experiment",
@@ -324,9 +338,10 @@ def html(data):
     ]
     if not data.get("demo"):
         out.append(
-            "<p>Use <code>python -m session_review trace ID</code> to reconstruct the sequence "
-            "or <code>python -m session_review locate ID</code> for the private path. "
-            "Repeat the original input options.</p>"
+            "<p>Use <code>uv run --offline --no-sync python -m session_review trace ID</code> for event "
+            "labels. Replace <code>trace</code> with <code>transcript</code> to display sensitive message "
+            "text in an authorized review, or <code>locate</code> for the private path. "
+            "Replace ID with a session alias and repeat the original source options.</p>"
         )
     if data["sessions"]:
         out += [

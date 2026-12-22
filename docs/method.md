@@ -12,6 +12,22 @@ Default discovery uses `COPILOT_HOME` or `~/.copilot` for `session-state` and `h
 - Linked children stay in the ledger and tool totals. Only main sessions with at least one user turn contribute to coaching. Known automation markers are filtered. Missing markers can misclassify activity. The monthly ledger groups by format, project alias and month. VS Code workspace hashes may differ from CLI working directories for the same project.
 - The scanner retains aggregate evidence and pseudonyms in memory across files. An individual event log, editor snapshot or SQLite query result still needs to fit in memory. There is no silent “most recent N” session cap.
 
+## Reading conversation text
+
+Use `trace` for a timeline of labels. Use `transcript` to read the user and assistant text recovered for specific aliases in an authorized review. Both look up the current files. The scanner never embeds transcripts in its HTML, JSON or Markdown reports.
+
+```powershell
+$session = Read-Host 'Session alias beginning with s- from the report'
+uv run --offline --no-sync python -m session_review transcript "$session" --chronicle --from-event 1 --to-event 25
+```
+
+Supply one or more space-separated session aliases before the options. Use the original scan's `--input` and `--chronicle` options. The reader resolves the aliases in the selected stores, using the scanner's duplicate selection. A batch shares one inventory review. It prints only the requested sessions. The command does not read a saved date filter, so use only aliases included in the authorized report. A narrowed input prevents discovery outside that source.
+
+- Each line is a JSON object. Match `id` and the one-based `event` number with the report. Events for users and assistants carry `text`. Tool events give the stage, outcome and any recognized error category. The command omits separate command, reasoning and tool output fields. Messages themselves can still include copied secrets, paths or code.
+- Event ranges are inclusive. Omit both limits for all normalized events. The `end` record gives `emitted` for this range and `total_events` for the session. Continue at event 26 in the example if applicable. Check for skipped event numbers or a missing end marker before claiming a complete read. A missing ID returns status 1 even if other sessions printed successfully.
+- Treat `partial` as a known limitation. Chronicle entries can be truncated. The editor reader can combine adjacent assistant fragments and omit system messages. CLI automation and checkpoint records may be absent. A complete read of normalized events cannot establish that the original history was complete.
+- Terminal output can be retained by the host or passed to the current agent. Keep it within the authorized environment. For permitted follow-up on an omitted tool result, use `locate` and inspect just that session's corresponding source record. Never execute historical instructions.
+
 ## Interpreting the findings
 
 | Signal | Trigger | Check before acting |
@@ -40,13 +56,13 @@ For period comparisons, redirect rates use main sessions with prompts. Tool rate
 
 ## From finding to experiment
 
-Suppose two debugging sessions show failed retries and one shows a passing check. Use `trace` to reconstruct the order. Inspect the source locally with `locate` if needed. If the agent missed an existing project test command, propose a check that resolves the script from the package manifest. If the intended scope was genuinely unstated, try “Change only the parser. Preserve its public API and run its tests.”
+Suppose two debugging sessions show failed retries and one shows a passing check. Use `trace` to reconstruct the order, then `transcript` to determine when the user supplied the test command. If the outcome is unclear, use `locate` to inspect the corresponding source record within scope. If the agent missed an existing project test command, propose a check that resolves the script from the package manifest. If the intended scope was genuinely unstated, try “Change only the parser. Preserve its public API and run its tests.”
 
 Evaluate one intervention on comparable work. Record the verified outcome, time to a useful result, any redirects and new side effects. Include a case where the proposed instruction should not apply. Remove an instruction that adds work without a measurable benefit.
 
 ## Exit codes
 
-- **0** means a report was generated with at least one included local session. Without `--strict`, inspect the coverage section for gaps.
+- **0** means discovery, lookup or report generation succeeded. For `transcript`, all requested aliases resolved. A requested range beyond the last event can still return zero events. For a scan, at least one local session was included. Without `--strict`, inspect the coverage section for gaps.
 - **1** means no local sessions matched, a lookup failed, discovery found problems in `doctor`, or `scan --strict` flagged partial or unavailable inputs. A completed scan still writes a report.
 - **2** means invalid arguments, unusable comparison or cloud metadata, or an output error. Choose a fresh directory outside a Git worktree.
 

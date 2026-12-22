@@ -13,6 +13,7 @@ from .discovery import discover, read_file
 from .report import write_reports
 from .review import review
 from .signals import alias, day
+from .transcript import print_transcripts
 from .workflows import stage
 
 
@@ -36,6 +37,7 @@ def parser() -> argparse.ArgumentParser:
         ("scan", "Review all retained sessions in the selected locations"),
         ("locate", "Print a private local path for a report reference"),
         ("trace", "Show numbered events for one session without transcript content"),
+        ("transcript", "Print sensitive conversation text for specified session IDs as JSON Lines"),
     ):
         cmd = sub.add_parser(mode, help=description, description=description)
         if mode != "demo":
@@ -66,6 +68,17 @@ def parser() -> argparse.ArgumentParser:
             )
         if mode in ("trace", "locate"):
             cmd.add_argument("reference", help="An s- or f- reference from the report")
+        if mode == "transcript":
+            cmd.epilog = (
+                "Use only authorized session aliases. Repeat the scan's --input and --chronicle options. "
+                "Each end marker gives emitted and total_events. Tool entries omit raw commands and output. "
+                "Messages may contain secrets. Use trace for labels only."
+            )
+            cmd.add_argument(
+                "references", nargs="+", metavar="ID", help="Session alias from the report (s-...)"
+            )
+            cmd.add_argument("--from-event", type=int, default=1, help="First normalized event, inclusive")
+            cmd.add_argument("--to-event", type=int, help="Last normalized event, inclusive")
     return cli
 
 
@@ -77,7 +90,14 @@ def _run(args) -> int:
             data, _ = review(discover([root]))
         data["demo"] = True
     else:
+        if args.command == "transcript" and (
+            args.from_event < 1 or (args.to_event is not None and args.to_event < args.from_event)
+        ):
+            print("Use an increasing event range starting at 1 or later.", file=sys.stderr)
+            return 2
         inventory = discover(args.input, args.chronicle)
+        if args.command == "transcript":
+            return print_transcripts(inventory, args.references, args.from_event, args.to_event)
         if args.command == "doctor":
             print(f"{len(inventory.files)} candidate files, {len(inventory.problems)} discovery issues.")
             for kind, count in sorted(Counter(k for k, _ in inventory.files).items()):

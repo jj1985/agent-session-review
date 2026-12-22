@@ -15,7 +15,7 @@ This guide covers [Agent Session Review](../README.md) v0.1.0. Run the commands 
 
 The [project manifest](../pyproject.toml) declares zero third-party runtime dependencies. No requirements file, package installation, separate SQLite service, Node.js, Docker, API key, MCP server, CASS, or AI Engineer Coach is needed. The package build backend uses `setuptools>=68` only if you choose to install the package. The recommended source workflow skips that build.
 
-**Work data stays on the approved machine.** Follow your organization's software, source code, and data handling policies. Keep original transcripts, exports and generated reports in approved private storage outside Git and outside personal sync folders. Reports omit raw prompts and commands but contain dates, aggregate information and stable aliases. The scanner does not encrypt the reports. Copilot Chat is a separate model-assisted service. Skip the coaching section if you need local-only processing.
+**Choose the scope of your review.** Local scans leave the reports on your machine. A work agent can retrieve the original conversations and supporting evidence when authorized. Text shown to the agent can be processed by its model and retained in the chat or terminal history. Keep transcripts, exports and reports in approved private storage outside Git and personal sync folders. Scanner reports omit raw prompts and commands but contain dates and stable aliases. The scanner does not encrypt them. For local-only processing, use PowerShell without Copilot Chat.
 
 ## 2. Install or verify the tools
 
@@ -96,7 +96,7 @@ uv run --offline --no-sync python -m unittest discover -q
 uv run --offline --no-sync python -m session_review demo
 ```
 
-For the tested version, look for the checkout's `.venv\Scripts\python.exe`, Python 3.11+, a SQLite version, reviewer version `0.1.0`, **36 tests** with **OK**, and **6 sessions, 0 partial, 0 input issues**. The demo runs on artificial data. Open the printed `report.html` path locally. Search the evidence table for `missing dependency` to see two matching sessions. The demo's temporary source records disappear after the run.
+For the tested version, look for the checkout's `.venv\Scripts\python.exe`, Python 3.11+, a SQLite version, reviewer version `0.1.0`, a passing test suite with **OK**, and **6 sessions, 0 partial, 0 input issues**. The demo runs on artificial data. Open the printed `report.html` path locally. Search the evidence table for `missing dependency` to see two matching sessions. The demo's temporary source records disappear after the run.
 
 ## 6. Inspect what is available before scanning
 
@@ -112,7 +112,7 @@ This counts candidate files without opening conversations. It may return exit co
 | VS Code | `$env:APPDATA\Code\User\workspaceStorage\<workspace>\chatSessions` and known global or extension stores. Insiders uses `Code - Insiders`. |
 | Chronicle | `$HOME\.copilot\session-store.db` or the equivalent under `COPILOT_HOME`. The database contains partial information. |
 | WSL, remote SSH, a container or another computer | Run the review where the records reside, or use a permitted private export on the same work system. |
-| Cloud-only tasks | No automatic download. The optional [cloud inventory](copilot.md#optional-cloud-inventory) counts IDs. It supplies no conversation text. |
+| Cloud-only tasks | The offline scanner accepts a [cloud inventory](copilot.md#optional-cloud-inventory) of task IDs. The optional [work agent prompt](agent-review.md#review-the-transcripts) can separately retrieve accessible cloud logs. |
 
 **If discovery finds zero files**, open a known work conversation in VS Code. Press **Ctrl+Shift+P**, run [Chat: Export Chat...](https://code.visualstudio.com/docs/agents/run/sessions/session-history#export-a-chat-session-as-a-json-file), and save the JSON to a private location. For CLI, select the original `events.jsonl` file. Use an explicit file path in the next step. Installing a new client does not restore missing history. No reindex, session sharing or sync change is needed.
 
@@ -172,6 +172,14 @@ uv run --offline --no-sync python -m session_review locate "$ref"
 
 Trace shows normalized actions, outcomes and event numbers. Locate prints a private path. Keep that terminal output out of shared tickets and screenshots.
 
+To check what was actually asked and answered, use the same alias with `transcript`. The example displays the first 25 events, including sensitive message text, in the terminal. Append the same source options as the scan. For example, add `--chronicle` for a database-only record.
+
+```powershell
+uv run --offline --no-sync python -m session_review transcript "$ref" --from-event 1 --to-event 25
+```
+
+Omit the event limits to read the whole recovered exchange. See [event ranges and coverage](method.md#reading-conversation-text) for the meaning of `end`, `partial` and `total_events`. The scanner files stay unchanged.
+
 Try one change, such as including a missing acceptance test in a request or having the agent verify the test command before it retries. Compare similar tasks with the same source coverage. Replace these example dates with periods that have real history. Dates are inclusive UTC session start dates. Undated sessions are omitted when a date filter is present.
 
 ```powershell
@@ -198,7 +206,7 @@ If you open the folder directly, use **Terminal → New Terminal** to run the uv
 
 ## 10. Optional Copilot coaching
 
-For a comprehensive report, use the [three-pass review guide](agent-review.md) after configuring your client below. It explains which files to share in each fresh chat, how to check coverage and when to start implementation. You can reuse the scan from step 7.
+For a comprehensive report, configure your client below and use the [authorized transcript prompt](agent-review.md#review-the-transcripts). It lets the agent retrieve the original exchanges, check disputed findings and track which sessions it actually read. You can reuse the scan from step 7. For a mix of personal and work records, specify the work sources or aliases in your prompt.
 
 The [project skill](../.github/skills/session-review/SKILL.md) is local to this checkout and requires manual invocation. No global skill, agent hook, third-party plugin or instruction file in a work repository is needed. Use your organization's approved work account and model. The Python scanner runs locally. Any material you give Copilot can be processed by the selected model. The uv offline switch applies to uv alone. See [GitHub session data](https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/session-data).
 
@@ -226,7 +234,7 @@ First try the synthetic prompt in either client.
 /session-review Run only the synthetic demo. Use uv run --offline --no-sync python -m session_review demo. Explain one request improvement and one Copilot improvement. Do not read my history or edit files.
 ```
 
-For work data, review the summary yourself first. If approved, attach only the shareable portion of `review.md` to the work chat and ask for recommendations.
+For a shorter review based on summaries alone, attach the approved portion of `review.md` to the work chat and ask for recommendations.
 
 ```text
 /session-review Use only the attached summary. Do not scan, open transcripts or change files. Identify one recurring issue with my requests and one agent-side issue. Cite the evidence and a possible counterexample. Give me one prompt rewrite, one proposed Copilot check and a way to measure each on the next five comparable tasks.
@@ -244,6 +252,8 @@ For work data, review the summary yourself first. If approved, attach only the s
 | `doctor` or a VS Code task exits 1 | Check the printed counts. Missing sources, zero included sessions, lookup failure, or a strict scan with partial data can return 1. Use a known export to test discovery. |
 | Invalid output or exit 2 | Correct the arguments, dates or comparison file. Use a fresh writable output directory outside Git. |
 | Few results | Check the work account, machine, profile and time range. A cloud session, purged record or unrecorded task cannot be recovered from a local scan. |
+| `transcript` command missing | Update your checkout or extract the latest archive. Verify with `uv run --offline --no-sync python -m session_review transcript --help`. |
+| Missing transcript or incomplete response | Use a real `s-` alias, repeat the scan's source options and check for changed files. Ask for smaller event ranges if output was truncated. A Chronicle row can only supply partial text. |
 | CLI launcher says Copilot CLI is missing | Use VS Code chat directly or install the standalone CLI if permitted. `gh` alone is insufficient for this path. |
 
 For updates, use an approved newer archive in a fresh directory or, on a clean Git checkout tracking the main branch, run `git pull --ff-only`. Recheck `pyproject.toml` for new dependencies and repeat the tests and synthetic demo. Follow workplace retention policy for local reports and exports.
