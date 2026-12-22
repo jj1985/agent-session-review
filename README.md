@@ -2,7 +2,7 @@
 
 [![Copilot review checks](https://github.com/jj1985/agent-session-review/actions/workflows/test.yml/badge.svg)](https://github.com/jj1985/agent-session-review/actions/workflows/test.yml)
 
-Review retained GitHub Copilot sessions on your own machine. Find requests you have to clarify, commands that repeatedly fail, and recurring work that might deserve a skill. Every finding points to session and event references you can investigate.
+Review retained GitHub Copilot sessions on your own machine. Find requests you have to clarify, errors that recur across projects, and repeated work that might deserve a skill. Every finding points to session and event references you can investigate.
 
 **Copilot is the first supported agent.** The scanner runs offline on Python 3.11+ using only the standard library. The optional Copilot skill adds model-assisted coaching. Neither the scanner nor the skill edits your project instructions.
 
@@ -14,7 +14,7 @@ cd agent-session-review
 python -m session_review demo
 ```
 
-Open the printed `report.html` path in your browser. The demo creates six synthetic conversations in a temporary directory and processes them with the same readers as a real scan. It never opens your Copilot history. On macOS or Linux use `python3` if needed.
+Open the printed `report.html` path in your browser. Look for **Errors across sessions** to see how two debugging sessions point to a missing dependency. Filter the evidence table by `missing dependency` to inspect both cases. The demo creates six synthetic conversations in a temporary directory and processes them with the same readers as a real scan. It never opens your Copilot history. On macOS or Linux use `python3` if needed.
 
 ![Offline review of artificial Copilot sessions showing evidence, a repeated failed check and a possible corrective experiment](docs/demo.png)
 
@@ -29,7 +29,7 @@ Open the printed `report.html` path in your browser. The demo creates six synthe
 
 ## Ask Copilot to coach you
 
-Open this checkout in GitHub Copilot CLI or VS Code. The [project skill](.github/skills/session-review/SKILL.md) is available here without a global install. In CLI, check discovery with `/skills reload` and `/skills get session-review`. Try the demo first.
+Open this checkout in GitHub Copilot CLI or VS Code. The [project skill](.github/skills/session-review/SKILL.md) is available here without a global install. From a terminal in this directory, run `copilot skill list` and look for `session-review` under **Project skills**. In an existing CLI chat, use `/skills reload` and `/skills get session-review`. Try the demo first.
 
 ```text
 /session-review Run the synthetic demo and explain one pattern on each side.

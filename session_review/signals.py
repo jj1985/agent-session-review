@@ -151,6 +151,7 @@ def analyze(session: Session) -> dict:
     first_turn = 0
     user_count = tool_count = failures = known = 0
     hits: dict[str, list[int]] = {}
+    errors: dict[str, list[int]] = {}
     failed: dict[str, int] = {}
     pending_checks: dict[str, int] = {}
     for index, turn in enumerate(session.turns, 1):
@@ -173,6 +174,8 @@ def analyze(session: Session) -> dict:
                 continue
             known += 1
             failures += int(turn.failed)
+            if turn.failed and turn.error_category:
+                errors.setdefault(turn.error_category, []).append(index)
             action = " ".join(turn.text.split())
             check = _is_check(turn.tool, turn.text)
             if not action:
@@ -211,4 +214,5 @@ def analyze(session: Session) -> dict:
         "known_results": known,
         "failures": failures,
         "signals": hits,
+        "errors": errors,
     }

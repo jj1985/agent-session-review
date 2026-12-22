@@ -29,7 +29,8 @@ def _log(root: Path, sid: str, number: int, prompt: str, correction: str, outcom
             toolName="shell",
             arguments={"command": "python -m pytest cart"},
         )
-        event("tool.execution_complete", toolCallId=str(n), success=success)
+        error = {} if success else {"message": "ModuleNotFoundError: No module named 'demo_cart'"}
+        event("tool.execution_complete", toolCallId=str(n), success=success, error=error)
         if n == 0 and correction:
             event("assistant.message", content="Done.")
             event("user.message", content=correction)

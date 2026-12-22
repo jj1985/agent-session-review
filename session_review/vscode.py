@@ -10,6 +10,7 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+from .errors import classify
 from .model import Session, Turn, file_identity
 
 
@@ -144,7 +145,8 @@ def _tool(part: dict, at: str) -> Turn | None:
         failed = exit_code != 0
     elif error is False or details.get("isError") is False or part.get("isError") is False:
         failed = False
-    return Turn("tool", command, _utc(part.get("startedAt")) or at, name or "unknown", failed)
+    category = classify(error, details, data.get("terminalCommandOutput")) if failed else ""
+    return Turn("tool", command, _utc(part.get("startedAt")) or at, name or "unknown", failed, category)
 
 
 def _metadata_tools(request: dict, session: Session, at: str) -> None:

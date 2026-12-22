@@ -105,6 +105,8 @@ def _run(args) -> int:
                         if event.role == "tool":
                             status = {None: "unknown", True: "failed", False: "passed"}[event.failed]
                             label = f"{stage(event.tool, event.text)} ({status})"
+                            if event.error_category:
+                                label += " · " + event.error_category
                         print(f"#{number:<5} {day(event.at) or 'undated':<11} {label}")
                     return 0
                 return 1

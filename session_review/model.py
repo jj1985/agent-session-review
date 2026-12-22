@@ -21,6 +21,7 @@ class Turn:
     at: str = ""
     tool: str = ""
     failed: bool | None = None
+    error_category: str = ""
 
 
 @dataclass(slots=True)

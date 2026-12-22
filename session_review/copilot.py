@@ -5,6 +5,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
+from .errors import classify
 from .model import Session, Turn, file_identity
 
 
@@ -124,6 +125,10 @@ def parse_cli(path: Path) -> Session:
                         session.turns.append(call)
                         session.malformed += 1
                     call.failed = _failed(data)
+                    if call.failed:
+                        call.error_category = classify(
+                            data.get("error"), data.get("result"), data.get("stderr")
+                        )
     if not has_start and not session.turns:
         raise ValueError("No recognizable Copilot CLI session records")
     session.partial = bool(session.malformed or pending or not has_start)

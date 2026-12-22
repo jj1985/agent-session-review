@@ -26,6 +26,14 @@ Default discovery uses `COPILOT_HOME` or `~/.copilot` for `session-state` and `h
 
 The [English rules](../session_review/signals.py) are conservative heuristics. They cannot read intent or determine whether a change shipped. Each signal is counted once per session, even when a session contains multiple incidents. An example with a passing check in the same broad task category can serve as a possible counterexample. It is not a matched control.
 
+### Errors across sessions
+
+The scanner checks failed tool diagnostics against [seven categories](../session_review/errors.py). They cover missing dependencies, unavailable commands, access denials, missing paths, service limits, connection failures or timeouts, and assertions. Only a recorded failure qualifies. Each call gets at most one category, and unrecognized failures still count toward the total. The reader inspects a bounded portion of known error and output fields. It discards the text after classification.
+
+At least two distinct main sessions with prompts must share a category for a recurring error to appear. This can catch one failure in each of several sessions, even across CLI and VS Code, without any retries. A shared category can have several causes. Check the event references locally before adding a rule. In the HTML evidence table, search for the category to see the affected sessions.
+
+### Workflows and comparisons
+
 The workflow section compares openings after case and whitespace normalization. It also groups consecutive tool categories into sequences of up to twelve steps with at least three distinct recognized stages. At least two main sessions must match. A match suggests checking whether a reusable procedure would save work. Neither prompt text nor prompt fingerprints go into the report.
 
 For period comparisons, redirect rates use main sessions with prompts. Tool rates use the subset with at least one recorded tool result. Unknown is distinct from zero. Review scope differences before comparing percentages.

@@ -67,8 +67,8 @@ def markdown(data):
         "",
         (
             "Only mechanical signals were counted. No manual or model review is implied. "
-            "Evidence numbers refer to normalized events, not file lines. Counts are sessions, "
-            "not independent tasks. A successful command does not prove completion."
+            "Evidence numbers refer to normalized events. A task may span several sessions. "
+            "A successful command does not prove completion."
         ),
         "",
         "## Compare periods",
@@ -77,6 +77,20 @@ def markdown(data):
         "| --- | --- | --- |",
     ]
     out += ["| " + " | ".join(row) + " |" for row in _rates(data)]
+    if data["recurring_errors"]:
+        out += [
+            "",
+            "## Errors across sessions",
+            "",
+            "Check whether the same cause explains these failed calls. Labels can cover different incidents.",
+        ]
+        for error in data["recurring_errors"]:
+            out += [
+                "",
+                f"**{error['category']}** in {error['affected']} sessions. {error['action']}",
+                "",
+                "Evidence examples  " + " · ".join(_reference(e) for e in error["evidence"][:3]),
+            ]
     out += ["", "## Workflows", ""]
     for w in data["workflows"]:
         out.append(
@@ -112,7 +126,7 @@ def markdown(data):
         )
         if f["comparison"]:
             out.extend([f"Check a possible counterexample in {f['comparison']}.", ""])
-    if not data["findings"]:
+    if not data["findings"] and not data["recurring_errors"]:
         out.extend(["No matching signals. This does not establish that the work succeeded.", ""])
     out.extend(
         [
@@ -223,8 +237,26 @@ def html(data):
         out.extend(f"<div><code>{_reference(e)}</code></div>" for e in f["evidence"])
         out.append("</div></details></article>")
     out += ["</div>"]
-    if not data["findings"]:
+    if not data["findings"] and not data["recurring_errors"]:
         out.append("<p>No signals detected. Verify source coverage and results separately.</p>")
+    if data["recurring_errors"]:
+        out.extend(
+            [
+                "<h2>Errors across sessions</h2>",
+                "<p>These labels come from failed tool results. Check whether the same cause explains each incident.</p>",
+            ]
+        )
+        for error in data["recurring_errors"]:
+            out.extend(
+                [
+                    '<article class="box">',
+                    f"<h3>{escape(error['category'])} · {error['affected']} sessions</h3>",
+                    f"<p>{escape(error['action'])}</p>",
+                    '<details><summary>Evidence references</summary><div class="refs">',
+                ]
+            )
+            out.extend(f"<div><code>{_reference(e)}</code></div>" for e in error["evidence"])
+            out.append("</div></details></article>")
     out += ['</section><section id="workflows"><h2>Workflows</h2>']
     for item in data["candidates"]:
         out.extend(
@@ -299,7 +331,7 @@ def html(data):
     if data["sessions"]:
         out += [
             (
-                '<p><input type="search" id="q" aria-label="Filter sessions" placeholder="Filter by ID, month, project, signal or task"> '
+                '<p><input type="search" id="q" aria-label="Filter sessions" placeholder="Filter by ID, month, project, signal, error or task"> '
                 '<span id="count" aria-live="polite"></span></p>'
             ),
             _table(
@@ -321,7 +353,7 @@ def html(data):
                         s["source"],
                         s["project"],
                         s["task"],
-                        ", ".join(s["signals"]) or "-",
+                        ", ".join([*s["signals"], *s["errors"]]) or "-",
                         s["prompts"],
                         f"{s['failures']} / {s['tools']}",
                         ("Child " if s["parent"] else "") + ("Partial" if s["partial"] else ""),

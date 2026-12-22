@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from .discovery import Inventory, read_file
+from .errors import recurring
 from .signals import RULES, alias, analyze
 from .workflows import candidates, fingerprint
 
@@ -229,6 +230,7 @@ def review(
         "workflows": _workflows(roots),
         "candidates": candidates(roots, fingerprints),
         "findings": _findings(roots),
+        "recurring_errors": recurring(roots),
         "ledger": _ledger(selected),
         "rates": rates,
         "previous": previous_rates(previous, rates) if previous else None,
