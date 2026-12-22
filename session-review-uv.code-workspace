@@ -1,0 +1,133 @@
+{
+  "folders": [
+    {
+      "name": "agent-session-review",
+      "path": "."
+    }
+  ],
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "UV review: Run the test suite",
+        "type": "process",
+        "command": "uv",
+        "args": [
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "-m",
+          "unittest",
+          "discover",
+          "-q"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:agent-session-review}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "UV review: Try a synthetic demo",
+        "type": "process",
+        "command": "uv",
+        "args": [
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "-m",
+          "session_review",
+          "demo"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:agent-session-review}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "UV review: Count local sources without reading chats",
+        "type": "process",
+        "command": "uv",
+        "args": [
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "-m",
+          "session_review",
+          "doctor",
+          "--chronicle"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:agent-session-review}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "UV review: Review local history",
+        "type": "process",
+        "command": "uv",
+        "args": [
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "-m",
+          "session_review",
+          "scan"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:agent-session-review}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "UV review: Review local history with closed Chronicle",
+        "type": "process",
+        "command": "uv",
+        "args": [
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "-m",
+          "session_review",
+          "scan",
+          "--chronicle"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:agent-session-review}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "UV review: Review a single export",
+        "type": "process",
+        "command": "uv",
+        "args": [
+          "run",
+          "--offline",
+          "--no-sync",
+          "python",
+          "-m",
+          "session_review",
+          "scan",
+          "--input",
+          "${input:privateExport}"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:agent-session-review}"
+        },
+        "problemMatcher": []
+      }
+    ],
+    "inputs": [
+      {
+        "id": "privateExport",
+        "type": "promptString",
+        "description": "Absolute path to a private VS Code JSON export or CLI events.jsonl file, without quotes"
+      }
+    ]
+  }
+}

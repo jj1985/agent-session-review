@@ -6,6 +6,8 @@ Review retained GitHub Copilot sessions on your own machine. Find requests you h
 
 **Copilot is the first supported agent.** The scanner runs offline on Python 3.11+ using only the standard library. The optional Copilot skill adds model-assisted coaching. Neither the scanner nor the skill edits your project instructions.
 
+**Setting up a Windows work PC?** Follow the [uv installation guide](docs/setup-uv.md) to use an approved Python interpreter, run the offline demo and check which sessions are available. The included [VS Code workspace](session-review-uv.code-workspace) adds six tasks that run through uv.
+
 ## Try it in one minute
 
 ```sh
