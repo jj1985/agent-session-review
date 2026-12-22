@@ -31,6 +31,8 @@ Open the printed `report.html` path in your browser. Look for **Errors across se
 
 ## Ask Copilot to coach you
 
+For a full retrospective, follow the [three-pass Copilot review](docs/agent-review.md). It includes copy-ready prompts for a GPT-5.6 Sol assessment, a Claude Opus 5.5 audit and a reconciled roadmap, followed by a separate implementation step.
+
 Open this checkout in GitHub Copilot CLI or VS Code. The [project skill](.github/skills/session-review/SKILL.md) is available here without a global install. From a terminal in this directory, run `copilot skill list` and look for `session-review` under **Project skills**. In an existing CLI chat, use `/skills reload` and `/skills get session-review`. Try the demo first.
 
 ```text

@@ -198,6 +198,8 @@ If you open the folder directly, use **Terminal → New Terminal** to run the uv
 
 ## 10. Optional Copilot coaching
 
+For a comprehensive report, use the [three-pass review guide](agent-review.md) after configuring your client below. It explains which files to share in each fresh chat, how to check coverage and when to start implementation. You can reuse the scan from step 7.
+
 The [project skill](../.github/skills/session-review/SKILL.md) is local to this checkout and requires manual invocation. No global skill, agent hook, third-party plugin or instruction file in a work repository is needed. Use your organization's approved work account and model. The Python scanner runs locally. Any material you give Copilot can be processed by the selected model. The uv offline switch applies to uv alone. See [GitHub session data](https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/session-data).
 
 **VS Code** — [sign in to Copilot](https://code.visualstudio.com/docs/setup/copilot), open this reviewer checkout, start a new chat and type `/session-review`. If it is missing, check **Chat: Open Customizations → Skills** and the workspace trust state. See [VS Code skills](https://code.visualstudio.com/docs/agent-customization/agent-skills).
